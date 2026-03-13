@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(source /Users/pelinsusaglam/Desktop/GazeTracking-master/venv/bin/activate)",
+      "Bash(python -c \":*)"
+    ]
+  }
+}

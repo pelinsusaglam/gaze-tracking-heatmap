@@ -35,3 +35,4 @@ gaze_heatmap.png
 
 # Logs
 *.log
+.claude

@@ -1,95 +1,95 @@
-# Göz Takibi & Dikkat Heatmap'i (Gaze Tracking Heatmap)
+# Gaze Tracking & Attention Heatmap
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![MediaPipe](https://img.shields.io/badge/MediaPipe-FaceLandmarker-0097A7)](https://developers.google.com/mediapipe)
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Standart bir webcam üzerinden gerçek zamanlı iris takibi, kafa pozu (head pose) ve göz kırpma/kapanma (EAR) analizi yaparak ekran bakış noktalarını kaydeden ve oturum sonunda Gaussian yumuşatmalı bakış yoğunluğu haritası (`gaze_heatmap.png`) üreten Python uygulaması.
+A real-time webcam gaze-tracking and attention-monitoring application built with Python and MediaPipe. It tracks iris movement, 3D head pose, and Eye Aspect Ratio (EAR) to record valid on-screen gaze points and exports a Gaussian-smoothed attention heatmap (`gaze_heatmap.png`) at the end of the session.
 
-## Örnek Çıktı
+## Example Output
 
-Oturum sonunda toplanan geçerli bakış noktaları (`looking=True`), Gaussian filtresi ile yumuşatılarak yüksek çözünürlüklü bir heatmap görseline dönüştürülür:
+At the end of a session, all valid gaze points (`looking=True`) are smoothed with a Gaussian filter and exported as a high-resolution heatmap:
 
-![Örnek Göz Takibi Heatmap Çıktısı](assets/sample_heatmap.png)
+![Sample Gaze Tracking Heatmap Output](assets/sample_heatmap.png)
 
-> Yukarıdaki örnek çıktıda 1920×1080 çözünürlüklü bir ekranda 940 bakış noktasının yoğunluk dağılımı (parlak sarı alanlar en uzun odaklanılan bölgeler) görülmektedir.
+> The sample output above visualizes 940 gaze points across a 1920×1080 screen, highlighting the most focused regions in bright yellow.
 
-## Özellikler
+## Features
 
-- **9 Noktalı İnteraktif Kalibrasyon:** Tam ekran animasyonlu kalibrasyon akışı ile iris oranlarını ekran piksel koordinatlarına eşler (`calibration.npz` olarak saklanır ve tekrar kullanılabilir).
-- **Gerçek Zamanlı Dikkat Tespiti:**
-  - **Kafa Pozu (Head Pose):** 3B yüz dönüşüm matrisinden Pitch, Yaw, Roll açılarını hesaplar ve baş ekrandan döndüğünde bakış kaydını duraklatır.
-  - **Eye Aspect Ratio (EAR):** Göz kapanma süresini ölçerek uzun süreli göz kapanmalarını (`>= 2.0s`) tespit eder.
-  - **İris Sapma Kontrolü (Iris Offset):** İrisin göz çerçevesi merkezinden aşırı sapmalarını filtreler.
-- **Canlı HUD Arayüzü:** Kamera akışı üzerinde anlık durum rozeti (`BAKIYOR` / `BAKMIYOR`), kafa açıları, EAR değeri, tahmin edilen ekran koordinatı ve oturum sürelerini gösterir.
-- **Platformlar Arası Destek:** macOS, Windows ve Linux üzerinde ekran çözünürlüğünü otomatik algılar.
+- **9-Point Interactive Calibration:** Full-screen animated calibration maps normalized iris ratios to screen pixel coordinates (saved to `calibration.npz` for reuse).
+- **Real-Time Attention Detection:**
+  - **Head Pose Estimation:** Computes Pitch, Yaw, and Roll from the 3D facial transformation matrix and pauses gaze recording when the user looks away.
+  - **Eye Aspect Ratio (EAR):** Monitors blink/closure duration and flags prolonged eye closure (`>= 2.0s`).
+  - **Iris Offset Filtering:** Detects extreme iris deviations from the geometric eye-frame center.
+- **Live HUD Overlay:** Displays real-time attention status (`BAKIYOR` / `BAKMIYOR`), head pose angles, EAR, predicted screen coordinates, and session timers on the camera feed.
+- **Cross-Platform Support:** Automatically detects primary screen resolution on macOS, Windows, and Linux.
 
-## Nasıl Çalışır?
+## How It Works
 
-1. **Kalibrasyon:** Ekrandaki 9 referans noktasına bakılırken sol ve sağ gözün normalize edilmiş yatay/dikey iris oranları `(h, v)` toplanır. Toplanan örnekler ile ekran koordinatları arasında en küçük kareler (least-squares) doğrusal regresyon modeli kurulur.
-2. **Göz Takibi & Filtreleme:** Her karede MediaPipe `FaceLandmarker` ile 478 yüz/iris landmark'ı çıkarılır. Yalnızca kullanıcının ekrana dikkatle baktığı anlardaki tahminler (`gaze_points`) kaydedilir.
-3. **Heatmap Üretimi:** `ESC` tuşuna basıldığında biriken koordinatlar ekran matrisine işlenir, `scipy.ndimage.gaussian_filter` ile yumuşatılır ve `matplotlib` ile PNG olarak dışa aktarılır.
+1. **Calibration:** During the 9-point calibration, normalized horizontal and vertical iris ratios `(h, v)` are collected for both eyes and fitted to screen coordinates using least-squares linear regression.
+2. **Gaze Tracking & Filtering:** For each video frame, MediaPipe `FaceLandmarker` extracts 478 face/iris landmarks. Gaze coordinates are recorded only while the user is actively looking at the screen.
+3. **Heatmap Generation:** Pressing `ESC` aggregates the recorded gaze points onto a screen-sized matrix, applies `scipy.ndimage.gaussian_filter`, and saves the visualization via `matplotlib`.
 
-## Kullanılan Teknolojiler
+## Tech Stack
 
-| Kütüphane | Kullanım Amacı |
-|-----------|----------------|
-| **MediaPipe** | Yüz landmark tespiti, iris takibi ve 3B yüz dönüşüm matrisi |
-| **OpenCV** | Kamera yakalama, kalibrasyon arayüzü ve canlı HUD çizimi |
-| **NumPy** | Matris işlemleri ve doğrusal regresyon kalibrasyon modeli |
-| **SciPy** | Gaussian filtresi ile heatmap yoğunluk yumuşatma |
-| **Matplotlib** | Heatmap görselleştirme ve PNG dışa aktarma |
+| Library | Purpose |
+|---------|---------|
+| **MediaPipe** | Face landmark detection, iris tracking, and 3D head pose matrix |
+| **OpenCV** | Webcam capture, calibration UI, and live HUD rendering |
+| **NumPy** | Matrix operations and least-squares linear regression model |
+| **SciPy** | Gaussian smoothing for heatmap density estimation |
+| **Matplotlib** | Heatmap visualization and PNG export |
 
-## Kurulum
+## Installation
 
 ```bash
-# Repoyu klonla
-git clone https://github.com/<kullanici-adin>/gaze-tracking-heatmap.git
+# Clone the repository
+git clone https://github.com/pelinsusaglam/gaze-tracking-heatmap.git
 cd gaze-tracking-heatmap
 
-# Sanal ortam oluştur ve aktive et
+# Create and activate a virtual environment
 python3 -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 
-# Bağımlılıkları yükle
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-## Kullanım
+## Usage
 
 ```bash
 python heatmap.py
 ```
 
-### İsteğe Bağlı CLI Parametreleri
+### Optional CLI Arguments
 
 ```bash
-python heatmap.py --camera 0 --output cikti.png --recalibrate --no-open
+python heatmap.py --camera 0 --output output.png --recalibrate --no-open
 ```
 
-- `--camera`: Kullanılacak kamera indeksi (varsayılan: `0`)
-- `--model`: `face_landmarker.task` model dosya yolu
-- `--calib-file`: Kalibrasyon dosyası yolu (varsayılan: `calibration.npz`)
-- `--output`: Üretilecek heatmap PNG yolu (varsayılan: `gaze_heatmap.png`)
-- `--recalibrate`: Kayıtlı kalibrasyonu yoksayıp yeniden kalibrasyon başlatır
-- `--no-open`: İşlem sonunda görseli otomatik açmaz
+- `--camera`: Camera device index (default: `0`)
+- `--model`: Path to the `face_landmarker.task` model file
+- `--calib-file`: Path to the calibration file (default: `calibration.npz`)
+- `--output`: Output heatmap PNG path (default: `gaze_heatmap.png`)
+- `--recalibrate`: Ignore existing calibration and run a new 9-point calibration
+- `--no-open`: Do not automatically open the generated heatmap image
 
-### Kontroller
+### Controls
 
-- Mevcut kalibrasyon varsa açılış ekranında **`E`** (eskiyi kullan), **`Y`** (yeniden kalibre et) veya **`ESC`** (çıkış) tuşlarını kullanabilirsiniz.
-- Takip sırasında **`ESC`** tuşuna basarak oturumu sonlandırıp heatmap'i oluşturabilirsiniz.
+- If an existing calibration is found, press **`E`** to reuse it, **`Y`** to recalibrate, or **`ESC`** to exit.
+- During tracking, press **`ESC`** to end the session and generate the heatmap.
 
-## Testler
+## Tests
 
-Çekirdek matematik ve heatmap üretim fonksiyonları için birim testlerini çalıştırmak için:
+Run the unit tests for core math, attention logic, and heatmap generation:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-## Gereksinimler
+## Requirements
 
 - Python 3.8+
 - Webcam
-- `face_landmarker.task` model dosyası (proje kök dizininde mevcuttur)
+- `face_landmarker.task` model file (included in the repository root)

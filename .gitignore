@@ -35,4 +35,4 @@ gaze_heatmap.png
 
 # Logs
 *.log
-echo ".claude/"
+.claude/
